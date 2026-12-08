@@ -408,13 +408,14 @@
   transform:translateY(8px);
   opacity:0;
   pointer-events:none;
-  transition:transform .7s ease .35s, opacity .5s ease .35s;
+  transition:transform .7s ease .35s, opacity .5s ease .35s, top .7s ease .35s;
   overflow:auto;
   color:var(--ink);
   text-align:center;
 }
 .envelope.open .envelope-letter{
-  transform:translateY(-28px);
+  top:-62%;
+  transform:translateY(-10px);
   opacity:1;
   z-index:5;
   pointer-events:auto;
@@ -449,7 +450,7 @@
   appearance:none;
   font-family:'EB Garamond', serif;
   font-size:15px;
-  padding:10px 12px;
+  padding:8px 10px;
   border:1px solid rgba(44,27,61,0.25);
   border-radius:3px;
   background:rgba(44,27,61,0.05);
@@ -468,7 +469,7 @@
   background:transparent;
   border:none;
   box-shadow:none;
-  padding:12px 8px 8px;
+  padding:240px 8px 8px;
   max-width:360px;
 }
 .modal-overlay.envelope-mode .modal-close{
@@ -801,6 +802,38 @@
 </style>
 
 <style>
+
+/* ===== carta em pergaminho que desenrola ===== */
+.envelope .envelope-letter{
+  top:auto; bottom:28%;
+  left:6%; right:6%;
+  height:auto;
+  overflow:visible;
+  padding:26px 16px 24px;
+  background:
+    radial-gradient(ellipse at 50% 50%, transparent 60%, rgba(139,105,20,0.18) 100%),
+    linear-gradient(180deg, #efe2c2 0%, #f6ecd4 50%, #eadbb6 100%);
+  border-radius:2px;
+  transform:none;
+  opacity:0;
+  clip-path:inset(0 0 100% 0);
+  transition:clip-path 1.3s cubic-bezier(.45,.05,.25,1) .4s, opacity .2s ease .4s;
+}
+.envelope.open .envelope-letter{
+  top:auto;
+  transform:none;
+  opacity:1;
+  clip-path:inset(-14px -14px -14px -14px);
+}
+.envelope-letter .roll{
+  position:absolute; left:-10px; right:-10px;
+  height:14px; border-radius:7px;
+  background:linear-gradient(180deg, #c9a363 0%, #f3e2b4 45%, #8b6914 100%);
+  box-shadow:0 2px 6px rgba(0,0,0,0.35);
+}
+.envelope-letter .roll.top{ top:-7px; }
+.envelope-letter .roll.bottom{ bottom:-7px; }
+
 /* ========== senha + tela rosa (convite pro jantar) ========== */
 .field-input{
   width:100%;
@@ -1170,7 +1203,7 @@
       <ul class="ranking-list" id="ranking-list"></ul>
     </div>
 
-    <button class="btn" id="btn-open-senha" style="margin-top:8px;">tenho uma senha</button>
+    <button class="btn" id="btn-open-senha" style="margin-top:8px;">Continuar</button>
 
     <footer class="note">feito à mão, sem nenhuma IA prevendo nada — só eu, torcendo</footer>
   </section>
@@ -1207,6 +1240,7 @@
       <div class="envelope" id="envelope">
         <div class="envelope-back"></div>
         <div class="envelope-letter">
+          <span class="roll top"></span><span class="roll bottom"></span>
           <p class="letter-q">Qual o prato que o João sabe fazer melhor? 🍝</p>
           <div class="letter-options" id="letter-options"></div>
           <p class="senha-erro" id="senha-erro"></p>
