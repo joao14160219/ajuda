@@ -444,6 +444,23 @@
   margin-top:8px;
 }
 .envelope-wrap.shake{ animation:shake .4s ease; }
+.letter-options{ display:flex; flex-direction:column; gap:8px; }
+.letter-opt{
+  appearance:none;
+  font-family:'EB Garamond', serif;
+  font-size:15px;
+  padding:10px 12px;
+  border:1px solid rgba(44,27,61,0.25);
+  border-radius:3px;
+  background:rgba(44,27,61,0.05);
+  color:var(--plum);
+  cursor:pointer;
+  transition:background .2s ease, border-color .2s ease, transform .2s ease, opacity .3s ease;
+}
+.letter-opt:hover{ border-color:var(--gold); background:rgba(201,163,99,0.15); transform:translateY(-1px); }
+.letter-opt:focus-visible{ outline:2px solid var(--gold); outline-offset:2px; }
+.letter-opt.certa{ background:var(--gold-soft); border-color:var(--gold); color:#241226; font-weight:600; }
+.letter-opt.errada{ opacity:.4; text-decoration:line-through; pointer-events:none; border-color:var(--rose-deep); }
 .modal-overlay.envelope-mode{
   background:rgba(15,11,30,0.82);
 }
@@ -1191,9 +1208,8 @@
         <div class="envelope-back"></div>
         <div class="envelope-letter">
           <p class="letter-q">Qual o prato que o João sabe fazer melhor? 🍝</p>
-          <input type="text" id="input-senha" class="field-input" placeholder="sua resposta" autocomplete="off">
+          <div class="letter-options" id="letter-options"></div>
           <p class="senha-erro" id="senha-erro"></p>
-          <button class="btn" id="btn-senha-confirmar" style="margin-top:12px;">Responder</button>
         </div>
         <div class="envelope-body"></div>
         <div class="envelope-flap"></div>
@@ -2105,20 +2121,35 @@ function launchConfetti(){
 /* =========================================================
    SENHA + TELA ROSA (convite pro jantar)
    ========================================================= */
-const RESPOSTA_CORRETA = "carbonara";
+/* troque os textos à vontade — marque com correta:true a resposta certa */
+const OPCOES_CARTA = [
+  { texto: "Lasanha à bolonhesa",  correta: false },
+  { texto: "Carbonara",            correta: true  },
+  { texto: "Risoto de cogumelos",  correta: false },
+];
 const MENSAGENS_ERRO = [
   "hmm… não é esse prato. tenta de novo.",
-  "quase! dica: é uma massa italiana…",
-  "terceira tentativa! provavelmente já comeu isso, hein…",
-  "ainda não! queijo e bacon.",
-  "última dica: carbona… algo. 😉",
+  "quase! dica: queijo e bacon…",
   "tá difícil? chama o anfitrião no insta (@joaopedroo.fm)."
 ];
 
 const jantarState = { restauranteId: null, restauranteImg: null, restauranteLabel: null, data: null, email: null };
 
 const modalSenha = document.getElementById("modal-senha");
-const inputSenha = document.getElementById("input-senha");
+const letterOptions = document.getElementById("letter-options");
+let cartaResolvida = false;
+
+function renderOpcoesCarta(){
+  cartaResolvida = false;
+  tentativas = 0;
+  const opcoes = shuffle([...OPCOES_CARTA]); /* ordem muda a cada abertura */
+  letterOptions.innerHTML = opcoes.map((o, i) =>
+    `<button type="button" class="letter-opt" data-i="${OPCOES_CARTA.indexOf(o)}">${o.texto}</button>`
+  ).join("");
+  letterOptions.querySelectorAll(".letter-opt").forEach(btn => {
+    btn.addEventListener("click", () => tentarSenha(btn));
+  });
+}
 const senhaErro = document.getElementById("senha-erro");
 const senhaBox = document.getElementById("senha-box");
 let tentativas = 0;
@@ -2130,14 +2161,11 @@ const envelopeWrap = document.getElementById("envelope-wrap");
 
 document.getElementById("btn-open-senha").addEventListener("click", () => {
   senhaErro.classList.remove("show");
-  inputSenha.value = "";
+  renderOpcoesCarta();
   envelopeEl.classList.remove("open", "seal-breaking");
   envelopeWrap.classList.remove("shake");
   modalSenha.classList.add("active");
-  setTimeout(() => {
-    envelopeEl.classList.add("open");
-    setTimeout(() => inputSenha.focus(), 450);
-  }, 180);
+  setTimeout(() => envelopeEl.classList.add("open"), 180);
 });
 
 document.getElementById("modal-senha-close").addEventListener("click", () => {
@@ -2152,11 +2180,6 @@ modalSenha.addEventListener("click", (e) => {
   }
 });
 
-document.getElementById("btn-senha-confirmar").addEventListener("click", tentarSenha);
-
-inputSenha.addEventListener("keydown", (e) => {
-  if (e.key === "Enter") tentarSenha();
-});
 
 
 function normalizar(txt){
@@ -2167,9 +2190,13 @@ function normalizar(txt){
     .replace(/[\u0300-\u036f]/g, "");
 }
 
-function tentarSenha(){
-  const valor = normalizar(inputSenha.value);
-  if (valor === RESPOSTA_CORRETA){
+function tentarSenha(btn){
+  if (cartaResolvida) return;
+  const opcao = OPCOES_CARTA[parseInt(btn.dataset.i, 10)];
+  if (opcao.correta){
+    cartaResolvida = true;
+    btn.classList.add("certa");
+    senhaErro.classList.remove("show");
     /* 1) selo de cera quebra  2) envelope fecha  3) tela do jantar */
     envelopeEl.classList.add("seal-breaking");
     playChime();
@@ -2186,6 +2213,7 @@ function tentarSenha(){
     }, 1200);
   } else {
     tentativas++;
+    btn.classList.add("errada");
     envelopeWrap.classList.remove("shake");
     void envelopeWrap.offsetWidth;
     envelopeWrap.classList.add("shake");
